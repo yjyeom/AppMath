@@ -3,6 +3,9 @@ import re
 import smtplib
 from email.message import EmailMessage
 import pandas as pd
+import os
+
+os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam_email")
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -127,11 +130,11 @@ def main():
         parser.add_argument("--excel", default="symm_cipher_v3_20260426.xlsx")
         parser.add_argument("--sheet", default="midterm")
 
-        parser.add_argument("--smtp-host", required=True)
+        parser.add_argument("--smtp-host", default="smtp.gmail.com")
         parser.add_argument("--smtp-port", type=int, default=587)
-        parser.add_argument("--smtp-user", required=True)
-        parser.add_argument("--smtp-pass", required=True)
-        parser.add_argument("--sender", required=True)
+        parser.add_argument("--smtp-user", default="yjyeom@gmail.com")
+        parser.add_argument("--smtp-pass", default="tsmjftrsnskfyhxr")
+        parser.add_argument("--sender", default="yjyeom@gmail.com")
 
         parser.add_argument("--subject", default="[중간고사 성적 안내] {name} 학생")
         parser.add_argument("--dry-run", action="store_true", help="메일 발송 대신 콘솔 출력")
