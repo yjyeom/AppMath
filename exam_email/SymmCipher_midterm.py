@@ -2,114 +2,50 @@ import argparse
 import re
 import smtplib
 from email.message import EmailMessage
+from openpyxl import load_workbook
 import pandas as pd
 import os
 
-os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam_email")
+#os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam_email")
+os.chdir(r"D:/Salt_Git_2025/AppMath/exam_email")
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 
-"""
-symm_cipher_v3_20260426.xlsx 의 midterm 시트를 읽어
-학생별 문항 점수(1~16), 총점을 이메일로 발송하는 스크립트.
-
-사용 예:
-python SymmCipher_midterm.py \
-    --excel symm_cipher_v3_20260426.xlsx \
-    --sheet midterm \
-    --smtp-host smtp.gmail.com \
-    --smtp-port 587 \
-    --smtp-user your_id@gmail.com \
-    --smtp-pass "앱비밀번호" \
-    --sender your_id@gmail.com \
-    --dry-run
-"""
+'''
+대칭키암호 중간고사 점수 안내 메일
+'''
 
 
 
+#-""" (테스트용) 엑셀 파일의 midterm 시트에서 i번째 행(1-based)을 리스트로 만들어 출력한다."""
+def read_midterm_row_as_list(file_path: str, i: int) -> list:
+	
+	if i < 1:
+		raise ValueError("i는 1 이상의 정수여야 합니다.")
 
-def normalize_columns(df: pd.DataFrame) -> pd.DataFrame:
-        df = df.copy()
-        df.columns = [str(c).strip() for c in df.columns]
-        return df
+	wb = load_workbook(file_path, data_only=True)
+	if "midterm" not in wb.sheetnames:
+		raise ValueError("midterm 시트를 찾을 수 없습니다.")
 
+	ws = wb["midterm"]
+	rows = list(ws.iter_rows(min_row=i, max_row=i, values_only=True))
+	result = list(rows[0]) if rows else []
+	#print(result)
+	return result
 
-def find_column(df: pd.DataFrame, candidates: list[str], required: bool = True) -> str | None:
-        cols_lower = {c.lower(): c for c in df.columns}
-        for cand in candidates:
-                key = cand.lower()
-                if key in cols_lower:
-                        return cols_lower[key]
+#-""" 엑셀 파일의 midtermn의 한 행을 리스트로 받아서 메일 본문으로 만들어 출력한다."""
+def make_mail_body(row: list) -> str:
+        str = f"대칭키암호 2026 중간고사 점수 안내"
+        str += f"\n\n 이름 {row[1]}\n 학과 {row[2]}\n 학번 {row[3]}\n 이메일 {row[22]}\n\n"
+        str += f"시험지 유형 [{row[4]}]\n"
+        str += f"  1번(3점): {row[5]}, 2번(3점): {row[6]}, 3번(3점): {row[7]}, 4번(3점): {row[8]}, 5번(3점): {row[9]},\n"
+        str += f"  6번(3점): {row[10]}, 7번(3점): {row[11]}, 8번(3점): {row[12]}, 9번(3점): {row[13]}, 10번(3점): {row[14]},\n"
+        str += f"  11번(10점): {row[15]}, 12번(10점): {row[16]}, 13번(10점): {row[17]}, 14번(15점): {row[18]}, 15번(15점): {row[19]}, 16번(10점): {row[20]}\n\n"
+        str += f" 총점(100점): {row[21]}   (평균: 50.22)"
 
-        # 부분 일치도 허용
-        for c in df.columns:
-                lc = c.lower()
-                if any(cand.lower() in lc for cand in candidates):
-                        return c
-
-        if required:
-                raise ValueError(f"필수 컬럼을 찾을 수 없습니다. 후보: {candidates}")
-        return None
-
-
-def detect_score_columns(df: pd.DataFrame) -> list[str]:
-        """
-        1~16번 점수 컬럼 자동 탐지:
-        - '1', '2', ...
-        - '1번', '2번', ...
-        - 'Q1', 'q2', ...
-        """
-        mapping: dict[int, str] = {}
-        for c in df.columns:
-                name = str(c).strip()
-                m = re.fullmatch(r"(\d{1,2})번?", name)
-                if not m:
-                        m = re.fullmatch(r"[Qq]\s*(\d{1,2})", name)
-                if m:
-                        idx = int(m.group(1))
-                        if 1 <= idx <= 16:
-                                mapping[idx] = c
-
-        missing = [i for i in range(1, 17) if i not in mapping]
-        if missing:
-                raise ValueError(f"1~16번 점수 컬럼이 누락되었습니다. 누락: {missing}")
-
-        return [mapping[i] for i in range(1, 17)]
-
-
-def format_score(v) -> str:
-        if pd.isna(v):
-                return "-"
-        if isinstance(v, float) and v.is_integer():
-                return str(int(v))
-        return str(v)
-
-
-def build_mail_body(row: pd.Series, col_name: str, col_dept: str, col_id: str, col_type: str,
-                                        score_cols: list[str], col_total: str) -> str:
-        scores_text = "\n".join(
-                [f"{i}번: {format_score(row[col])}" for i, col in enumerate(score_cols, start=1)]
-        )
-
-        body = f"""안녕하세요.
-
-중간고사 성적 안내입니다.
-
-이름: {format_score(row[col_name])}
-학과: {format_score(row[col_dept])}
-학번: {format_score(row[col_id])}
-유형: {format_score(row[col_type])}
-
-[문항별 점수]
-{scores_text}
-
-총점: {format_score(row[col_total])}
-
-감사합니다.
-"""
-        return body
-
+        #print(str)
+        return str
 
 def send_email(smtp_host: str, smtp_port: int, smtp_user: str, smtp_pass: str,
                              sender: str, recipient: str, subject: str, body: str):
@@ -123,8 +59,55 @@ def send_email(smtp_host: str, smtp_port: int, smtp_user: str, smtp_pass: str,
                 server.starttls()
                 server.login(smtp_user, smtp_pass)
                 server.send_message(msg)
+        
+#-"""엑셀 파일의 midterm 시트의 정보로 이메일을 보낸다."""        
+def send_score_email(excel_file_path: str, flag_test: bool = True):
+        wb = load_workbook(excel_file_path, data_only=True)
+        if "midterm" not in wb.sheetnames:
+                raise ValueError("midterm 시트를 찾을 수 없습니다.")
+        ws = wb["midterm"]
 
+        sent = 0
+        #for row_idx in range(2, 56):
+        for row_idx in range(41, 56):
+        #for row_idx in range(2, 5):
+                rows = list(ws.iter_rows(min_row=row_idx, max_row=row_idx, values_only=True))
+                one_student = list(rows[0]) if rows else []
 
+                print(f"\n===({sent+1}) {one_student[1]}===")
+                print(one_student)
+                print("-" * 60)
+                mail_body = make_mail_body(one_student)
+                print(mail_body)                
+                
+                #email_addr = one_student[len(one_student)-1]
+                email_addr = one_student[22]
+                recipient = str(email_addr).strip() if email_addr else ""
+                #recipient = "yjyeom@gmail.com"
+                subject = f"대칭키암호 2026 - 중간고사 성적 안내"
+                
+                
+                if flag_test:
+                        print("=" * 60)
+                        print(f"TO: {recipient}")
+                        print(f"SUBJECT: {subject}")
+                        print(mail_body)
+                else:
+                        send_email(
+                                smtp_host="smtp.gmail.com",
+                                smtp_port=587,
+                                smtp_user="yjyeom@gmail.com",
+                                smtp_pass="tsmjftrsnskfyhxr",
+                                sender="yjyeom@gmail.com",
+                                recipient=recipient,
+                                subject=subject,
+                                body=mail_body,
+                        )
+                sent += 1
+
+                print(f"완료: 발송(또는 출력) {sent}건")
+
+'''
 def main():
         parser = argparse.ArgumentParser()
         parser.add_argument("--excel", default="symm_cipher_v3_20260426.xlsx")
@@ -169,7 +152,7 @@ def main():
                         print(f"TO: {recipient}")
                         print(f"SUBJECT: {subject}")
                         print(body)
-                '''
+                
                 else:
                         send_email(
                                 smtp_host=args.smtp_host,
@@ -181,11 +164,11 @@ def main():
                                 subject=subject,
                                 body=body,
                         )
-                '''
                 sent += 1
 
         print(f"완료: 발송(또는 출력) {sent}건, 스킵 {skipped}건")
-
+'''
 
 if __name__ == "__main__":
-        main()
+        send_score_email("symm_cipher_v3_20260426.xlsx", flag_test=False)
+        #send_score_email("symm_cipher_v3_20260426.xlsx", flag_test=True)
