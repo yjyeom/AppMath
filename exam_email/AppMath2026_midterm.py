@@ -6,8 +6,8 @@ from openpyxl import load_workbook
 import pandas as pd
 import os
 
-os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam_email")
-#os.chdir(r"D:/Salt_Git_2025/AppMath/exam_email")
+#os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam_email")
+os.chdir(r"D:/Salt_Git_2025/AppMath/exam_email")
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -88,9 +88,9 @@ def send_score_email(excel_file_path: str, flag_test: bool = True):
                 #email_addr = one_student[len(one_student)-1]
                 email_addr = one_student[4]
                 #-- 실제로 보낼 이메일 주소
-                #recipient = str(email_addr).strip() if email_addr else ""
+                recipient = str(email_addr).strip() if email_addr else ""
                 #-- 테스트용으로 나에게 보내기 이메일 주소
-                recipient = "yjyeom@gmail.com"
+                #recipient = "yjyeom@gmail.com"
                 subject = f"고급응용수학 2026 - 중간고사 성적 안내"
                 
                 
@@ -116,5 +116,5 @@ def send_score_email(excel_file_path: str, flag_test: bool = True):
 
 
 if __name__ == "__main__":
-        #send_score_email("AppMath_v4_20260506.xlsx", flag_test=False)
-        send_score_email("AppMath_v4_20260506.xlsx", flag_test=True)
+        send_score_email("AppMath_v4_20260506.xlsx", flag_test=False)
+        #send_score_email("AppMath_v4_20260506.xlsx", flag_test=True)
