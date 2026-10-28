@@ -1,0 +1,3 @@
+D:\salt_data\Salt_Git_2026\AppMath
+
+git으로 연계됨
