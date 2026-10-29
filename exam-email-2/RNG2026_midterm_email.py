@@ -6,9 +6,9 @@ from openpyxl import load_workbook
 import pandas as pd
 import os
 
-os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam-email-2")
+#os.chdir(r"D:/salt_data/Salt_Git_2026/AppMath/exam-email-2")
 #==[CHECK] 작업 디렉토리 확인
-#os.chdir(r"D:/Salt_Git_2025/AppMath/exam_email")
+os.chdir(r"D:/Salt_Git_2025/AppMath/exam-email-2")
 
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
@@ -72,8 +72,8 @@ def send_score_email(excel_file_path: str, flag_test: bool = True):
 
         sent = 0
         #==[CHECK] 출력범위 설정 (테스트용과 전체 발송용)
-        for row_idx in range(23, 44):
-        #for row_idx in range(2, 44):
+        #for row_idx in range(23, 44):
+        for row_idx in range(2, 44):
                 rows = list(ws_hw1.iter_rows(min_row=row_idx, max_row=row_idx, values_only=True))
                 one_student_hw1 = list(rows[0]) if rows else []
 
@@ -131,5 +131,5 @@ if __name__ == "__main__":
         #==[CHECK] 성적 엑셀 파일 확인
         score_file = "RNG_202651028_v4.xlsx"
 
-        #send_score_email(score_file, flag_test=False) # 실제 발송
-        send_score_email(score_file, flag_test=True) # 테스트용 출력
+        send_score_email(score_file, flag_test=False) # 실제 발송
+        #send_score_email(score_file, flag_test=True) # 테스트용 출력
