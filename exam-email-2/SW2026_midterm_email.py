@@ -133,5 +133,5 @@ if __name__ == "__main__":
         #==[CHECK] 성적 엑셀 파일 확인
         score_file = "SW_20261027_v4.xlsx"
 
-        #send_score_email(score_file, flag_test=False) # 실제 발송
-        send_score_email(score_file, flag_test=True) # 테스트용 출력
+        send_score_email(score_file, flag_test=False) # 실제 발송
+        #send_score_email(score_file, flag_test=True) # 테스트용 출력
